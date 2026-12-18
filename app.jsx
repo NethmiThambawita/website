@@ -1,0 +1,129 @@
+﻿import React, {useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {slides,services} from './data.js'
+import {pages,groups,solutions,info} from './catalog.js'
+
+const [,section,slug] = location.pathname.split('/')
+const group = groups[section]
+const entry = group?.find(item=>item[0]===slug)
+const title = entry?.[1] || pages[section]
+if(title) document.title = title+' | AstraNex Solutions'
+const links = Object.entries({ '':'Home', ...pages })
+const directory = links.slice(1).map(([key,label])=>['/'+key,label])
+for(const [key,items] of Object.entries(groups)){
+  for(const [id,label,summary,detail] of items) directory.push(['/'+key+'/'+id,label,summary+' '+detail])
+}
+
+function Header(){
+  const [open,setOpen]=useState(false)
+  const [search,setSearch]=useState(false)
+  const [term,setTerm]=useState('')
+  const matches=directory.filter(row=>row.join(' ').toLowerCase().includes(term.trim().toLowerCase()))
+  return <header>
+    <a href="/"><img src="/assets/logo.png" alt="AstraNex Solutions"/></a>
+    <nav className={open?'open':''}>{links.map(([key,label])=>
+      <div key={key}><a className={section===key?'active':''} href={'/'+key}>{label}</a>
+        {groups[key] && <aside>{groups[key].map(([id,name])=><a key={id} href={'/'+key+'/'+id}>{name}</a>)}</aside>}
+      </div>)}</nav>
+    <button aria-label="Search" aria-expanded={search} onClick={()=>{setSearch(!search);setOpen(false)}}>
+      <svg width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="7"/><path d="M14 14L22 22"/></svg>
+    </button>
+    <a className="btn" href="/contact">Enquire Now</a>
+    <button id="menu" aria-label="Menu" aria-expanded={open} onClick={()=>{setOpen(!open);setSearch(false)}}>☰</button>
+    {search && <div className="search" onKeyDown={e=>e.key==='Escape'&&setSearch(false)}>
+      <input type="search" autoFocus placeholder="Search AstraNex" aria-label="Search AstraNex" value={term} onChange={e=>setTerm(e.target.value)}/>
+      {matches.map(([url,label])=><a href={url} key={url}>{label}</a>)}
+      {!matches.length && <p>No pages found. Try another keyword.</p>}
+    </div>}
+  </header>
+}
+
+function Hero() {
+  const [index,setIndex] = useState(0)
+  const [photo,label,title,accent,copy] = slides[index]
+  const move = delta => setIndex((index+delta+slides.length)%slides.length)
+  return <section id="home" style={{'--pic':'url(assets/'+photo+'.jpg)'}}>
+    <div aria-live="polite"><small>{label}</small><h1>{title}<br/><span>{accent}</span></h1><p>{copy}</p></div>
+    <div><a className="btn" href={"/solutions?category="+index}>Explore Solutions</a></div>
+    <div className="controls">
+      <button className="circle" aria-label="Previous slide" onClick={()=>move(-1)}>←</button>
+      <button className="circle" aria-label="Next slide" onClick={()=>move(1)}>→</button>
+      <div className="count"><strong>0{index+1}</strong><i><b style={{width:(index+1)*100/slides.length+'%'}}/></i>0{slides.length}</div>
+    </div>
+  </section>
+}
+
+
+
+function Cards({type='solutions',items}){
+  return <div className="grid">{items.map(([id,name,summary,,icon])=>
+    <a className="card" key={id} href={'/'+type+'/'+id}>
+      {type==='solutions' && <svg viewBox="0 0 24 24"><path d={services[icon][3]}/></svg>}
+      <strong>{name}</strong><p>{summary}</p><em>Learn more ↗</em>
+    </a>)}</div>
+}
+
+function Listing({type,preview=false}){
+  const [category,setCategory]=useState(Number(new URLSearchParams(location.search).get('category'))||0)
+  const items=groups[type].filter(item=>type!=='solutions'||!category||category===(item[4]<5?1:2))
+  return <section className="listing">
+    <small>{type==='industries'?'Where we work':type==='services'?'How we help':'What we do'}</small>
+    <div className="row"><h2>Our {pages[type]}</h2>
+      {preview ? <a className="more" href={'/'+type}>View all {type} →</a> : type==='solutions' &&
+        <div className="filters">{['All','ELV & ICT','HR & Business'].map((label,i)=>
+          <button key={label} aria-pressed={category===i} className={category===i?'chosen':''} onClick={()=>setCategory(i)}>{label}</button>)}</div>}
+    </div>
+    <Cards type={type} items={preview?(type==='solutions'?[solutions[0],solutions[1],solutions[5]]:items.slice(0,3)):items}/>
+  </section>
+}
+
+function Contact(){
+  function draft(e){
+    e.preventDefault()
+    const fields=new FormData(e.currentTarget)
+    const body=['Name','Company','Email','Phone','Project details'].map(k=>k+': '+fields.get(k)).join('\n')
+    location.href='mailto:?subject='+encodeURIComponent(fields.get('Subject'))+'&body='+encodeURIComponent(body)
+  }
+  return <form onSubmit={draft}>
+    {['Name','Company','Email','Phone','Subject'].map(key=><label key={key}>{key}
+      <input name={key} required={!['Phone','Company'].includes(key)} type={key==='Email'?'email':key==='Phone'?'tel':'text'}
+        defaultValue={key==='Subject'?new URLSearchParams(location.search).get('topic')||'Project enquiry':''}/>
+    </label>)}
+    <label>Project details<textarea rows="5" name="Project details" required/></label>
+    <p>Add the recipient address in your email app before sending.</p>
+    <button className="btn">Open email draft</button>
+  </form>
+}
+
+function Page(){
+  const [intro,heading,copy,related]=entry?
+    [entry[2],section==='solutions'?'How it works':'Project planning',entry[3],entry[4]] :
+    info[section] || [{solutions:'Explore workplace technology and business software.',industries:'Find systems for your working environment.',services:'Plan a new installation or connect existing systems.'}[section]]
+  const photo=section==='industries'||related>=5?'team':section==='solutions'?'network':'office'
+  const ids=Array.isArray(related)?related:solutions.map((_,i)=>i).filter(i=>solutions[i]!==entry && (solutions[i][4]<5)===(related<5)).sort((a,b)=>Number(solutions[b][4]===related)-Number(solutions[a][4]===related)).slice(0,3)
+  return <>
+    <div className="banner" style={{'--image':'url(/assets/'+photo+'.jpg)'}}>
+      <div><a href="/">Home</a> / <a href={'/'+section}>{pages[section]}</a>{entry && ' / '+title}</div>
+      <h1>{title}</h1><p>{intro}</p>
+    </div>
+    {group && !entry ? <Listing type={section}/> : <section className="detail">
+      <small>AstraNex Solutions</small><h2>{heading}</h2><p>{copy}</p>
+      {section==='contact'?<Contact/>:<a className="btn" href={'/contact?topic='+encodeURIComponent(title)}>Enquire Now</a>}
+      {!!ids.length && <><h2>Related solutions</h2><Cards items={ids.map(i=>solutions[i])}/></>}
+    </section>}
+  </>
+}
+
+function App(){
+  return <><Header/><main>{title?<Page/>:<>
+    <Hero/>
+    {Object.keys(groups).map(type=><Listing key={type} type={type} preview/>)}
+    <section id="about"><img src="/assets/office.jpg" alt="Open-plan office"/><div>
+      <small>About us</small><h2>AstraNex Solutions</h2><p>{info.about[2]}</p><a className="more" href="/about">About us →</a>
+    </div></section>
+  </>}</main>
+  <footer><div><small>AstraNex Solutions</small><h2>Plan your project</h2><a className="btn" href="/contact">Enquire Now</a></div>
+    <div className="footlinks">{links.map(([key,label])=><a key={key} href={'/'+key}>{label}</a>)}</div>
+  </footer></>
+}
+createRoot(document.getElementById('root')).render(<App/>)

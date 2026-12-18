@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!package*.json
+!app.jsx
+!catalog.js
+!data.js
+!index.html
+!style.css
+!server.js
+!assets/
+!assets/**

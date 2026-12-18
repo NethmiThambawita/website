@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+hostinger-*/
+*.zip
+*.tar.gz
+site.js
+.env*
+*.log
