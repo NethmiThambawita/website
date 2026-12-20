@@ -35,3 +35,16 @@ nav>div{height:auto}
 nav>div:hover aside,nav>div:focus-within aside{display:none}
 }
 @media(max-width:400px){header{gap:9px}header .btn{padding:11px 8px}header img{width:66px}}
+.card .product{width:100%;height:130px;object-fit:contain}
+.illustrations{margin:40px 0 64px;display:grid;gap:32px}
+.equipment{display:flex;flex-wrap:wrap;gap:16px}
+.equipment figure,.diagram{margin:0;border:1px solid #dce2ee;border-radius:14px;padding:20px;text-align:center}
+.equipment figure{flex:1 1 165px;max-width:340px}
+.equipment img{width:100%;height:132px;object-fit:contain}
+.equipment figcaption,.diagram span{display:block;margin-top:16px;font-weight:600;line-height:1.5}
+.diagram{display:block;color:#214fea;justify-self:start;width:min(100%,980px)}
+.diagram img{display:block;margin:auto;width:100%;max-height:640px;object-fit:contain}
+.diagram:hover{border-color:#214fea}
+@media(max-width:500px){.equipment figure{flex-basis:42%;padding:10px;font-size:14px}.equipment img{height:105px}.diagram{padding:10px}}
+.card:has(.product) .product,.grid:has(.product) .card svg{height:130px}
+.grid:has(.product) .card svg{width:100%;padding:36px;background:#f5f8ff;border-radius:10px}

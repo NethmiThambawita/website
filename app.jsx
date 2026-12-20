@@ -55,10 +55,56 @@ function Hero() {
 
 
 
+const equipment = {
+  networks:['core-switch.png','access-switch.png','wifi.png'],
+  'managed-wifi':['wifi.png'],
+  cctv:['dome.jpg','bullet.jpg','panoramic.jpg','camera.jpg','recorder.png'],
+  voice:['microphone.jpg','amplifier.png'],
+  'public-address':['wall-speaker.jpg','ceiling.jpg','volume-control.jpg','amplifier.png','microphone.jpg'],
+  conferencing:['video-bar.jpg','touch-panel.png','room-hub.png'],
+  'interactive-displays':['display.png','touch-panel.png']
+}
+const labels = {
+  'core-switch.png':'Core network switch','access-switch.png':'Access switch','wifi.png':'Wireless access point',
+  'dome.jpg':'Dome camera','bullet.jpg':'Bullet camera','panoramic.jpg':'Panoramic camera',
+  'camera.jpg':'Outdoor camera','recorder.png':'Network video recorder',
+  'microphone.jpg':'Paging microphone','amplifier.png':'Amplifier','wall-speaker.jpg':'Wall speaker',
+  'ceiling.jpg':'Ceiling speaker','volume-control.jpg':'Wall control',
+  'display.png':'Interactive display','touch-panel.png':'Touch console','room-hub.png':'Room computer',
+  'video-bar.jpg':'Conference video bar'
+}
+const diagrams = {
+  networks:['elv-layout','How the core switch connects each floor'],
+  elv:['elv-layout','Example building network and security layout'],
+  voice:['telephony','How IP phones connect to the office network'],
+  cctv:['cctv-layout','Camera connections and central recording'],
+  access:['door','Door reader and lock wiring'],
+  hr:['hr-layout','From employee clock-in to HR and payroll'],
+  biometrics:['attendance-sync','How a biometric terminal sends attendance to HR'],
+  integration:['attendance-sync','Connecting attendance readers to the cloud']
+}
+
+function Illustrations({id}){
+  const photos=equipment[id]
+  const diagram=diagrams[id]
+  if(!photos && !diagram) return null
+  return <div className="illustrations">
+    {photos && <div className="equipment">{photos.map(file=>
+      <figure key={file}>
+        <img src={'/assets/'+file} loading="lazy" alt=""/>
+        <figcaption>{labels[file]}</figcaption>
+      </figure>)}</div>}
+    {diagram && <a className="diagram" href={'/assets/'+diagram[0]+'.jpg'} target="_blank" rel="noopener">
+      <img loading="lazy" src={'/assets/'+diagram[0]+'.jpg'} alt={diagram[1]}/>
+      <span>{diagram[1]} · View full size ↗</span>
+    </a>}
+  </div>
+}
+
 function Cards({type='solutions',items}){
   return <div className="grid">{items.map(([id,name,summary,,icon])=>
     <a className="card" key={id} href={'/'+type+'/'+id}>
-      {type==='solutions' && <svg viewBox="0 0 24 24"><path d={services[icon][3]}/></svg>}
+      {type==='solutions' && (equipment[id] ? <img className="product" alt="" loading="lazy" src={'/assets/'+equipment[id][0]}/> : <svg viewBox="0 0 24 24"><path d={services[icon][3]}/></svg>)}
       <strong>{name}</strong><p>{summary}</p><em>Learn more ↗</em>
     </a>)}</div>
 }
@@ -109,6 +155,7 @@ function Page(){
     {group && !entry ? <Listing type={section}/> : <section className="detail">
       <small>AstraNex Solutions</small><h2>{heading}</h2><p>{copy}</p>
       {section==='contact'?<Contact/>:<a className="btn" href={'/contact?topic='+encodeURIComponent(title)}>Enquire Now</a>}
+      {entry && <Illustrations id={slug}/>}
       {!!ids.length && <><h2>Related solutions</h2><Cards items={ids.map(i=>solutions[i])}/></>}
     </section>}
   </>
