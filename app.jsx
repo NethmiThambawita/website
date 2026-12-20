@@ -254,10 +254,54 @@ function Illustrations({id}){
   </div>
 }
 
+const serviceArt={
+  elv:['#65dcff','#1747ba','M-24 10V-10L0-22 24-10V10L0 22Z M-24-10L0 2 24-10M0 2V22M-16-2V5M-8 2V9M8 2V9M16-2V5'],
+  'network-design':['#c2a5ff','#5e2cb9','M-7-22H7V-10H-7ZM0-10V0M-20 8V0H20V8M0 0V8M-26 8H-14V20H-26ZM-6 8H6V20H-6ZM14 8H26V20H14Z'],
+  integration:['#62f4d7','#007e86','M-3-14L3-20A12 12 0 0 1 20-3L11 6Q4 13-4 6M3 14L-3 20A12 12 0 0 1-20 3L-11-6Q-4-13 4-6M-9 9L9-9'],
+  'meeting-rooms':['#ffbb92','#9e3757','M-24-14H7V14H-24ZM7-5L23-14V14L7 5Z'],
+  workflows:['#91beff','#3447bb','M-24-14L-20-10-13-18M-24 0L-20 4-13-4M-24 14L-20 18-13 10M-4-14H23M-4 0H23M-4 14H23']
+}
+
+function ServiceArt({id}){
+  const [, ,symbol]=serviceArt[id]
+  return <div className="service-art" aria-hidden="true">
+    <svg viewBox="0 0 360 170">
+      <g transform="translate(180 88)">
+        {[-1,1].map(side=><g key={side} transform={'scale('+side+' 1)'}>
+          <path opacity=".3" d="M40-15L105-48H190M70 12L130-18H190M48 32L104 60H190M82 22L119 4H190"/>
+          <path className="pulse-line" d="M190-18H130L70 12M48 32L104 60H190"/>
+          {[[105,-48],[130,-18],[104,60],[119,4]].map(([x,y])=>
+            <circle key={x} cx={x} cy={y} r="3" fill="currentColor"/>)}
+        </g>)}
+        {[30,15,0].map(y=><g key={y} transform={'translate(0 '+y+')'}>
+          <path d="M-74 0L0-37 74 0V7L0 44-74 7Z" fill="#081334" strokeOpacity=".6"/>
+          <path d="M-74 0L0 37 74 0 0-37Z" fill="var(--tone)" fillOpacity=".64"/>
+          <path d="M36 23L52 15" strokeWidth="3" className="lit"/>
+        </g>)}
+        <g className="service-mark">
+          <rect x="-38" y="-70" width="76" height="76" rx="22" fill="#0a1737" strokeWidth="2"/>
+          <path transform="translate(0 -32)" d={symbol} strokeWidth="3" className="lit"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+}
+
+function ServiceCard({id,name,summary}){
+  const [glow,tone]=serviceArt[id]
+  return <a className="card service-card" href={'/services/'+id} style={{'--glow':glow,'--tone':tone}}>
+    <ServiceArt id={id}/>
+    <strong>{name}</strong>
+    <p>{summary}</p>
+    <em>Explore service <span aria-hidden="true">&#8599;</span></em>
+  </a>
+}
+
 function Cards({type='solutions',items}){
   const grid=React.useRef(null)
   useScrollArrival('.card',grid)
   return <div ref={grid} className="grid">{items.map(([id,name,summary,,icon])=>
+    type==='services' ? <ServiceCard key={id} id={id} name={name} summary={summary}/> :
     <a className="card" key={id} href={'/'+type+'/'+id}>
       {type==='solutions' && (equipment[id] ? <img className="product" alt="" loading="lazy" src={'/assets/'+equipment[id][0]}/> : <svg viewBox="0 0 24 24"><path d={services[icon][3]}/></svg>)}
       <strong>{name}</strong><p>{summary}</p><em>Learn more ↗</em>
