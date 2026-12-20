@@ -1,4 +1,4 @@
-﻿import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {slides,services} from './data.js'
 import {pages,groups,solutions,info} from './catalog.js'
@@ -18,6 +18,20 @@ function Header(){
   const [open,setOpen]=useState(false)
   const [search,setSearch]=useState(false)
   const [term,setTerm]=useState('')
+  useEffect(()=>{
+    function dismiss(event){
+      if(event.key==='Escape' || (event.type==='pointerdown' && !event.target.closest('header'))){
+        setSearch(false)
+        setOpen(false)
+      }
+    }
+    document.addEventListener('keydown',dismiss)
+    document.addEventListener('pointerdown',dismiss)
+    return ()=>{
+      document.removeEventListener('keydown',dismiss)
+      document.removeEventListener('pointerdown',dismiss)
+    }
+  },[])
   const matches=directory.filter(row=>row.join(' ').toLowerCase().includes(term.trim().toLowerCase()))
   return <header>
     <a href="/"><img src="/assets/logo.png" alt="AstraNex Solutions"/></a>
@@ -38,16 +52,48 @@ function Header(){
   </header>
 }
 
+function Fibers(){
+  return <svg className="fibers" aria-hidden="true" viewBox="0 0 800 640" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="light" x1="0" x2="1">
+        <stop stopColor="#618aff" stopOpacity="0"/>
+        <stop offset=".55" stopColor="#54ecff"/>
+        <stop offset="1" stopColor="#a892ff"/>
+      </linearGradient>
+    </defs>
+    {Array.from({length:19},(_,i)=>
+      <path key={i} pathLength="100" stroke="url(#light)" style={{'--line':i}}
+        d={'M0 '+(580+i*4)+' C400 '+(420+i*17)+' 460 '+(510-i*21)+' 830 '+(35+i*16)}/>)}
+  </svg>
+}
+
 function Hero() {
   const [index,setIndex] = useState(0)
   const [photo,label,title,accent,copy] = slides[index]
   const move = delta => setIndex((index+delta+slides.length)%slides.length)
-  return <section id="home" style={{'--pic':'url(assets/'+photo+'.jpg)'}}>
-    <div aria-live="polite"><small>{label}</small><h1>{title}<br/><span>{accent}</span></h1><p>{copy}</p></div>
-    <div><a className="btn" href={"/solutions?category="+index}>Explore Solutions</a></div>
+  return <section id="home" aria-label="Featured solutions" aria-roledescription="carousel">
+    <div key={photo} className="scene" style={{backgroundImage:'url(/assets/'+photo+'.jpg)'}}/>
+    <Fibers/>
+    <div aria-live="polite" aria-atomic="true">
+      <div className="headline" key={index}>
+        <small>{label}</small>
+        <h1>{title}<br/><span>{accent}</span></h1>
+        <p>{copy}</p>
+      </div>
+    </div>
+    <div className="actions">
+      <a className="btn" href={"/solutions?category="+index}>Explore Solutions</a>
+      <a href="/about">About us <span aria-hidden="true">&rarr;</span></a>
+    </div>
     <div className="controls">
       <button className="circle" aria-label="Previous slide" onClick={()=>move(-1)}>←</button>
       <button className="circle" aria-label="Next slide" onClick={()=>move(1)}>→</button>
+      <div className="slide-links">
+        {['Networks','Security','Business software'].map((name,i)=>
+          <button key={name} aria-pressed={i===index} onClick={()=>setIndex(i)}>
+            <span>0{i+1}</span>{name}
+          </button>)}
+      </div>
       <div className="count"><strong>0{index+1}</strong><i><b style={{width:(index+1)*100/slides.length+'%'}}/></i>0{slides.length}</div>
     </div>
   </section>
@@ -162,6 +208,18 @@ function Page(){
 }
 
 function App(){
+  useEffect(()=>{
+    if(!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!isIntersecting) continue
+        target.classList.add('arrive')
+        observer.unobserve(target)
+      }
+    },{rootMargin:'0px 0px -4% 0px'})
+    document.querySelectorAll('.listing .row, .grid, #about, .illustrations, footer').forEach(el=>observer.observe(el))
+    return ()=>observer.disconnect()
+  },[])
   return <><Header/><main>{title?<Page/>:<>
     <Hero/>
     {Object.keys(groups).map(type=><Listing key={type} type={type} preview/>)}
