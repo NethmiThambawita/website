@@ -235,6 +235,93 @@ function Cards({type='solutions',items}){
     </a>)}</div>
 }
 
+const featured=[
+  ['networks','network.jpg'],['cctv','camera.jpg'],['conferencing','office.jpg'],
+  ['managed-wifi','wifi.png'],['hr','team.jpg'],['public-address','microphone.jpg'],
+  ['interactive-displays','display.png'],['crm','office.jpg']
+].map(([id,image])=>({id,image,title:solutions.find(item=>item[0]===id)[1]}))
+
+function SolutionSlider(){
+  const rail=React.useRef(null)
+  const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [visible,setVisible]=useState(false)
+  const [hover,setHover]=useState(false)
+  const [focused,setFocused]=useState(false)
+  function step(direction){
+    const row=rail.current
+    const width=row.children[1].getBoundingClientRect().left-row.children[0].getBoundingClientRect().left
+    row.scrollTo({left:(Math.round(row.scrollLeft/width)+direction)*width})
+  }
+  useEffect(()=>{
+    const row=rail.current
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting))
+    observer.observe(row)
+    const length=()=>row.children[featured.length].getBoundingClientRect().left-row.children[0].getBoundingClientRect().left
+    function reset(){
+      row.scrollTo({left:length(),behavior:'instant'})
+    }
+    function wrap(){
+      const size=length()
+      if(row.scrollLeft<size/2 || row.scrollLeft>size*1.5){
+        row.scrollTo({left:row.scrollLeft+(row.scrollLeft<size?size:-size),behavior:'instant'})
+      }
+    }
+    reset()
+    let pending
+    function scheduleWrap(){
+      clearTimeout(pending)
+      pending=setTimeout(wrap,100)
+    }
+    row.addEventListener('scroll',scheduleWrap)
+    window.addEventListener('resize',reset)
+    return ()=>{
+      observer.disconnect()
+      clearTimeout(pending)
+      row.removeEventListener('scroll',scheduleWrap)
+      window.removeEventListener('resize',reset)
+    }
+  },[])
+  useEffect(()=>{
+    if(paused || !visible || hover || focused) return
+    const timer=setInterval(()=>{if(!document.hidden) step(1)},3800)
+    return ()=>clearInterval(timer)
+  },[paused,visible,hover,focused])
+  return <section className="listing featured" aria-label="Our solutions" aria-roledescription="carousel">
+    <small>What we do</small>
+    <div className="row"><h2>Our Solutions</h2>
+      <div className="slider-tools">
+        <a href="/solutions">View all solutions &rarr;</a>
+        <button aria-label="Previous solution" onClick={()=>step(-1)}>&larr;</button>
+        <button aria-label={paused?'Play solution slides':'Pause solution slides'} onClick={()=>setPaused(!paused)}>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d={paused?'M5 3L17 10 5 17Z':'M5 4h3v12H5zM12 4h3v12h-3z'}/>
+          </svg>
+        </button>
+        <button aria-label="Next solution" onClick={()=>step(1)}>&rarr;</button>
+      </div>
+    </div>
+    <div className="solution-track" ref={rail}
+      onPointerEnter={e=>{if(e.pointerType==='mouse') setHover(true)}} onPointerLeave={()=>setHover(false)}
+      onTouchStart={()=>setPaused(true)}
+      onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+      onKeyDown={event=>{
+        if(['ArrowLeft','ArrowRight'].includes(event.key)){
+          event.preventDefault()
+          const next=event.key==='ArrowLeft'?event.target.previousElementSibling:event.target.nextElementSibling
+          if(next) next.focus()
+        }
+      }}>
+      {[-1,0,1].map(copy=>featured.map(({id,title,image})=>
+        <a key={copy+id} href={'/solutions/'+id} tabIndex={copy===0?0:-1} aria-hidden={copy!==0 || undefined}>
+          <div className={['network.jpg','team.jpg','office.jpg'].includes(image)?'cover':'device'}>
+            <img loading="lazy" src={'/assets/'+image} alt=""/>
+          </div>
+          <strong>{title}<span aria-hidden="true">&#8599;</span></strong>
+        </a>))}
+    </div>
+  </section>
+}
+
 function Listing({type,preview=false}){
   const [category,setCategory]=useState(Number(new URLSearchParams(location.search).get('category'))||0)
   const items=groups[type].filter(item=>type!=='solutions'||!category||category===(item[4]<5?1:2))
@@ -245,7 +332,7 @@ function Listing({type,preview=false}){
         <div className="filters">{['All','ELV & ICT','HR & Business'].map((label,i)=>
           <button key={label} aria-pressed={category===i} className={category===i?'chosen':''} onClick={()=>setCategory(i)}>{label}</button>)}</div>}
     </div>
-    <Cards key={category} type={type} items={preview?(type==='solutions'?[solutions[0],solutions[1],solutions[5]]:items.slice(0,3)):items}/>
+    <Cards key={category} type={type} items={preview?items.slice(0,3):items}/>
   </section>
 }
 
@@ -353,7 +440,9 @@ function App(){
   return <><Header/><main>{title?<Page/>:<>
     <Hero/>
     <SolutionRibbon/>
-    {Object.keys(groups).map(type=>type==='industries'?<IndustryPanels key={type}/>:<Listing key={type} type={type} preview/>)}
+    <SolutionSlider/>
+    <IndustryPanels/>
+    <Listing type="services" preview/>
     <section id="about"><img src="/assets/office.jpg" alt="Open-plan office"/><div>
       <small>About us</small><h2>AstraNex Solutions</h2><p>{info.about[2]}</p><a className="more" href="/about">About us →</a>
     </div></section>

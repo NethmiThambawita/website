@@ -248,3 +248,30 @@ html[data-theme=dark]{color-scheme:dark;--surface:#111f38;--edge:#30405c;--accen
   body,header,.listing,.tools>*,.theme-picker svg{transition:background-color .22s,color .22s}
   .theme-trigger:hover svg{transform:rotate(15deg);transition:transform .24s}
 }
+
+/* Full-width solution carousel */
+.featured{--gap:clamp(16px,2vw,36px);--edge-space:7%;overflow:hidden}
+.slider-tools,.solution-track,.solution-track strong{display:flex;align-items:center}
+.slider-tools{gap:8px}
+.slider-tools a{font-weight:600;color:var(--accent,#214fea);margin-right:14px}
+.slider-tools button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--edge,#ced7e6);font-size:20px;transition:background .2s,color .2s}
+.slider-tools button:hover{background:#2455e8;color:white}
+.solution-track{margin:0 -8.14%;padding:22px var(--edge-space) 38px;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6.14%;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-inline:contain;align-items:stretch}
+.solution-track>a{flex:0 0 calc((100% - 2 * var(--gap))/3);min-width:0;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--surface,white);box-shadow:0 8px 26px #081f4414;transition:transform .35s,box-shadow .35s}
+.solution-track>a:hover{transform:translateY(-5px);box-shadow:0 14px 30px #081f4426}
+.solution-track div{aspect-ratio:1.5;overflow:hidden}
+.solution-track img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .65s}
+.solution-track .device{background:radial-gradient(ellipse at 60% 20%,white,#dbe6f6)}
+.solution-track .device img{object-fit:contain;padding:10%;mix-blend-mode:multiply}
+.solution-track a:hover img{transform:scale(1.06)}
+.solution-track strong{justify-content:space-between;padding:22px;gap:10px;font-size:clamp(18px,1.45vw,25px);letter-spacing:-.03em}
+.solution-track span{color:var(--accent,#2455e8)}
+@media(max-width:1000px){.solution-track>a{flex-basis:calc((100% - var(--gap))/2)}}
+@media(max-width:900px){.solution-track{margin-inline:-5.556%;padding-inline:5.556%;scroll-padding-inline:5%}}
+@media(max-width:650px){
+  .solution-track>a{flex-basis:89%}
+  .slider-tools{width:100%;gap:5px}
+  .slider-tools a{margin-right:auto;font-size:14px}
+  .solution-track strong{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.solution-track a:hover,.solution-track a:hover img{transform:none}}
