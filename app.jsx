@@ -226,7 +226,9 @@ function Illustrations({id}){
 }
 
 function Cards({type='solutions',items}){
-  return <div className="grid">{items.map(([id,name,summary,,icon])=>
+  const grid=React.useRef(null)
+  useScrollArrival('.card',grid)
+  return <div ref={grid} className="grid">{items.map(([id,name,summary,,icon])=>
     <a className="card" key={id} href={'/'+type+'/'+id}>
       {type==='solutions' && (equipment[id] ? <img className="product" alt="" loading="lazy" src={'/assets/'+equipment[id][0]}/> : <svg viewBox="0 0 24 24"><path d={services[icon][3]}/></svg>)}
       <strong>{name}</strong><p>{summary}</p><em>Learn more ↗</em>
@@ -243,7 +245,7 @@ function Listing({type,preview=false}){
         <div className="filters">{['All','ELV & ICT','HR & Business'].map((label,i)=>
           <button key={label} aria-pressed={category===i} className={category===i?'chosen':''} onClick={()=>setCategory(i)}>{label}</button>)}</div>}
     </div>
-    <Cards type={type} items={preview?(type==='solutions'?[solutions[0],solutions[1],solutions[5]]:items.slice(0,3)):items}/>
+    <Cards key={category} type={type} items={preview?(type==='solutions'?[solutions[0],solutions[1],solutions[5]]:items.slice(0,3)):items}/>
   </section>
 }
 
@@ -332,19 +334,22 @@ function IndustryPanels(){
   </section>
 }
 
-function App(){
+function useScrollArrival(selector, container){
   useEffect(()=>{
-    if(!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if(!window.IntersectionObserver) return
     const observer=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries){
-        if(!isIntersecting) continue
-        target.classList.add('arrive')
-        observer.unobserve(target)
+        target.classList.toggle('arrive',isIntersecting)
       }
-    },{rootMargin:'0px 0px -4% 0px'})
-    document.querySelectorAll('.listing .row, .showcase, .grid, #about, .illustrations, footer').forEach(el=>observer.observe(el))
+    },{rootMargin:'-72px 0px 0px'})
+    const root=container?.current || document
+    root.querySelectorAll(selector).forEach(el=>observer.observe(el))
     return ()=>observer.disconnect()
-  },[])
+  },[selector,container])
+}
+
+function App(){
+  useScrollArrival('#home, .banner, .listing .row, .showcase, #about, .illustrations, footer')
   return <><Header/><main>{title?<Page/>:<>
     <Hero/>
     <SolutionRibbon/>

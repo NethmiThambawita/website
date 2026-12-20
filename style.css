@@ -111,10 +111,13 @@ small:before{border-radius:4px;background:linear-gradient(90deg,#e82d71,#477cff)
 .card em{font-style:normal}
 .card strong{letter-spacing:-.035em}
 .more{font-weight:600}
-.grid.arrive>.card,.row.arrive,#about.arrive>*,.illustrations.arrive>*,footer.arrive>*{animation:enter .55s cubic-bezier(.2,.75,.25,1) backwards}
-.grid.arrive>.card:nth-child(3n+2){animation-delay:.07s}
-.grid.arrive>.card:nth-child(3n){animation-delay:.14s}
+.grid>.card.arrive,.row.arrive,#about.arrive>*,.illustrations.arrive>*,footer.arrive>*{animation:enter .55s cubic-bezier(.2,.75,.25,1) backwards}
+.grid>.card.arrive:nth-child(3n+2){animation-delay:.07s}
+.grid>.card.arrive:nth-child(3n){animation-delay:.14s}
 footer{background:radial-gradient(ellipse at 95% 125%,#244895,transparent 60%),#06132f}
+/* Reset intros offscreen so they replay on return. */
+#home:not(.arrive) :is(.scene,.fibers path,.headline>*,.headline h1 span),
+.banner:not(.arrive)>*{animation:none}
 @keyframes enter{from{opacity:0;transform:translateY(18px)}}
 @keyframes focus-in{from{opacity:.45;transform:scale(1.055)}}
 @keyframes signal{from{stroke-dashoffset:8}to{stroke-dashoffset:-93}}
