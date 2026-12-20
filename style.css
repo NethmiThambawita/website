@@ -202,3 +202,36 @@ footer{background:radial-gradient(ellipse at 95% 125%,#244895,transparent 60%),#
   .window{overflow-x:auto;mask-image:none}
   .belt>div[aria-hidden=true],.ribbon button{display:none}
 }
+
+/* Appearance controls */
+.tools{display:flex;align-items:center;gap:4px}
+.theme-picker,.tools button{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%}
+.theme-picker select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;font-size:16px}
+.theme-picker:focus-within{outline:2px solid #5286ff;outline-offset:2px}
+.tools>*:hover{background:#648bfa24}
+@media(max-width:1150px){.tools{margin-left:auto}}
+@media(max-width:420px){
+  header{gap:5px;padding-inline:3%}
+  .tools{gap:0}
+  header .btn{padding:11px 10px}
+  header .btn:after{display:none}
+}
+html[data-theme=dark]{color-scheme:dark;--surface:#111f38;--edge:#30405c;--accent:#95bcff}
+[data-theme=dark] body{background:#091326;color:#f1f6ff}
+[data-theme=dark] header{background:#091326f5;box-shadow:0 1px 0 var(--edge)}
+[data-theme=dark] header img{background:white;border-radius:9px;padding:4px}
+[data-theme=dark] :is(nav.open,nav aside,.search,.card,.filters,input,textarea,.equipment figure,.diagram){background:var(--surface);border-color:var(--edge);color:#eef4ff}
+[data-theme=dark] .listing:nth-child(odd){background:#0d192f}
+[data-theme=dark] p{color:#bfcde4}
+[data-theme=dark] :is(nav .active,nav a:hover,.search a:hover,.more,.card em,small,.diagram span){color:var(--accent)}
+[data-theme=dark] :is(nav aside a:hover,.search a:hover,nav:before){background:#20365d}
+[data-theme=dark] nav:before{box-shadow:0 0 0 8px #20365d}
+[data-theme=dark] :is(.product,.equipment img,.diagram img){background:white;border-radius:12px;padding:8px}
+[data-theme=dark] .card svg{stroke:#92bdff}
+[data-theme=dark] .grid:has(.product) .card svg{background:#192e50}
+[data-theme=dark] :is(.card,.diagram,.equipment figure):hover{border-color:var(--accent)}
+[data-theme=dark] :is(input,textarea)::placeholder{color:#adbed9}
+@media(prefers-reduced-motion:no-preference){
+  body,header,.listing,.tools>*,.theme-picker svg{transition:background-color .22s,color .22s}
+  .theme-picker:hover svg{transform:rotate(15deg);transition:transform .24s}
+}

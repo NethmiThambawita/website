@@ -21,6 +21,28 @@ function highlightLink(event){
   nav.style.setProperty('--width',link.offsetWidth+'px')
 }
 
+function ThemePicker({dismiss}){
+  const [mode,setMode]=useState(document.documentElement.dataset.preference)
+  function change(event){
+    const next=event.target.value
+    window.applyTheme(next)
+    setMode(next)
+    try { localStorage.setItem('astranex-theme',next) } catch { /* Storage may be disabled. */ }
+  }
+  return <label className="theme-picker" title={'Theme: '+mode}>
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      {mode==='system' ? <><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></> :
+       mode==='dark' ? <path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/> :
+       <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>}
+    </svg>
+    <select aria-label="Theme" value={mode} onFocus={dismiss} onChange={change}>
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+}
+
 function Header(){
   const [open,setOpen]=useState(false)
   const [search,setSearch]=useState(false)
@@ -46,9 +68,12 @@ function Header(){
       <div key={key} onPointerEnter={highlightLink} onFocus={highlightLink}><a className={section===key?'active':''} href={'/'+key}>{label}</a>
         {groups[key] && <aside>{groups[key].map(([id,name])=><a key={id} href={'/'+key+'/'+id}>{name}</a>)}</aside>}
       </div>)}</nav>
+    <div className="tools">
+    <ThemePicker dismiss={()=>{setSearch(false);setOpen(false)}}/>
     <button aria-label="Search" aria-expanded={search} onClick={()=>{setSearch(!search);setOpen(false)}}>
       <svg width="23" height="23" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="7"/><path d="M14 14L22 22"/></svg>
     </button>
+    </div>
     <a className="btn" href="/contact">Enquire Now</a>
     <button id="menu" aria-label="Menu" aria-expanded={open} onClick={()=>{setOpen(!open);setSearch(false)}}>☰</button>
     {search && <div className="search" onKeyDown={e=>e.key==='Escape'&&setSearch(false)}>

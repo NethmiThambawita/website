@@ -1,5 +1,17 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AstraNex Solutions | ELV, ICT & Business Software</title>
+<script>
+  const root = document.documentElement
+  const systemDark = matchMedia('(prefers-color-scheme: dark)')
+  function applyTheme(value) {
+    const mode = ['light','dark'].includes(value) ? value : 'system'
+    root.dataset.preference = mode
+    root.dataset.theme = mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : mode
+  }
+  try { applyTheme(localStorage.getItem('astranex-theme')) }
+  catch { applyTheme('system') }
+  systemDark.addEventListener('change', () => applyTheme(root.dataset.preference))
+</script>
 <link rel="stylesheet" href="/style.css">
 <body><div id="root"></div><script src="/site.js"></script></body></html>
