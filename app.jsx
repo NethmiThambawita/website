@@ -89,7 +89,36 @@ function ThemePicker({dismiss}){
   </div>
 }
 
+function useActiveSection(){
+  const [current,setCurrent]=useState(section)
+  useEffect(()=>{
+    if(section) return
+    const sections=document.querySelectorAll('main section[id]')
+    function update(){
+      let active=''
+      for(const block of sections){
+        if(block.getBoundingClientRect().top>innerHeight*.44) break
+        active=block.id==='home'?'':block.id
+      }
+      const atEnd=scrollY+innerHeight>=document.documentElement.scrollHeight-2
+      setCurrent(atEnd?'contact':active)
+    }
+    update()
+    window.addEventListener('scroll',update,{passive:true})
+    window.addEventListener('resize',update)
+    const resize=new ResizeObserver(update)
+    resize.observe(document.body)
+    return ()=>{
+      window.removeEventListener('scroll',update)
+      window.removeEventListener('resize',update)
+      resize.disconnect()
+    }
+  },[])
+  return current
+}
+
 function Header(){
+  const current=useActiveSection()
   const [open,setOpen]=useState(false)
   const [search,setSearch]=useState(false)
   const [term,setTerm]=useState('')
@@ -111,7 +140,7 @@ function Header(){
   return <header>
     <a href="/"><img src="/assets/logo.png" alt="AstraNex Solutions"/></a>
     <nav className={open?'open':''}>{links.map(([key,label])=>
-      <div key={key} onPointerEnter={highlightLink} onFocus={highlightLink}><a className={section===key?'active':''} href={'/'+key}>{label}</a>
+      <div key={key} onPointerEnter={highlightLink} onFocus={highlightLink}><a className={current===key?'active':''} aria-current={current===key?(section?'page':'location'):undefined} href={'/'+key}>{label}</a>
         {groups[key] && <aside>{groups[key].map(([id,name])=><a key={id} href={'/'+key+'/'+id}>{name}</a>)}</aside>}
       </div>)}</nav>
     <div className="tools">
@@ -245,7 +274,7 @@ function SolutionSlider(){
   const rail=React.useRef(null)
   const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [visible,setVisible]=useState(false)
-  const [hover,setHover]=useState(false)
+  const [touching,setTouching]=useState(false)
   const [focused,setFocused]=useState(false)
   function step(direction){
     const row=rail.current
@@ -282,11 +311,11 @@ function SolutionSlider(){
     }
   },[])
   useEffect(()=>{
-    if(paused || !visible || hover || focused) return
-    const timer=setInterval(()=>{if(!document.hidden) step(1)},3800)
+    if(paused || !visible || touching || focused) return
+    const timer=setInterval(()=>{if(!document.hidden) step(1)},2800)
     return ()=>clearInterval(timer)
-  },[paused,visible,hover,focused])
-  return <section className="listing featured" aria-label="Our solutions" aria-roledescription="carousel">
+  },[paused,visible,touching,focused])
+  return <section id="solutions" className="listing featured" aria-label="Our solutions" aria-roledescription="carousel">
     <small>What we do</small>
     <div className="row"><h2>Our Solutions</h2>
       <div className="slider-tools">
@@ -301,9 +330,9 @@ function SolutionSlider(){
       </div>
     </div>
     <div className="solution-track" ref={rail}
-      onPointerEnter={e=>{if(e.pointerType==='mouse') setHover(true)}} onPointerLeave={()=>setHover(false)}
-      onTouchStart={()=>setPaused(true)}
-      onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+      onTouchStart={()=>setTouching(true)}
+      onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
+      onFocus={event=>setFocused(event.target.matches(':focus-visible'))} onBlur={()=>setFocused(false)}
       onKeyDown={event=>{
         if(['ArrowLeft','ArrowRight'].includes(event.key)){
           event.preventDefault()
@@ -325,7 +354,7 @@ function SolutionSlider(){
 function Listing({type,preview=false}){
   const [category,setCategory]=useState(Number(new URLSearchParams(location.search).get('category'))||0)
   const items=groups[type].filter(item=>type!=='solutions'||!category||category===(item[4]<5?1:2))
-  return <section className="listing">
+  return <section id={type} className="listing">
     <small>{type==='industries'?'Where we work':type==='services'?'How we help':'What we do'}</small>
     <div className="row"><h2>Our {pages[type]}</h2>
       {preview ? <a className="more" href={'/'+type}>View all {type} →</a> : type==='solutions' &&
@@ -397,7 +426,7 @@ function IndustryPanels(){
   const [selected,select]=useState(0)
   const [id,name,summary]=groups.industries[selected]
   const photos=['office','network','team','office','network']
-  return <section className="showcase">
+  return <section id="industries" className="showcase">
     <div>
       <small>Where we work</small>
       <h2>Our Industries</h2>
