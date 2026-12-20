@@ -265,10 +265,18 @@ function Cards({type='solutions',items}){
 }
 
 const featured=[
-  ['networks','network.jpg'],['cctv','camera.jpg'],['conferencing','office.jpg'],
-  ['managed-wifi','wifi.png'],['hr','team.jpg'],['public-address','microphone.jpg'],
-  ['interactive-displays','display.png'],['crm','office.jpg']
-].map(([id,image])=>({id,image,title:solutions.find(item=>item[0]===id)[1]}))
+  ['networks','network.jpg','Connect every floor and workspace.','#67e4fa'],
+  ['cctv','camera.jpg','Monitor entrances and review footage.','#76dcff'],
+  ['conferencing','video-bar.jpg','Bring remote teams into the room.','#c7adff'],
+  ['managed-wifi','wifi.png','Separate staff and guest connections.','#66ecd0'],
+  ['hr','team.jpg','Track shifts, attendance and leave.','#ffc78b'],
+  ['public-address','microphone.jpg','Send announcements by zone.','#a9aeff'],
+  ['interactive-displays','display.png','Share ideas on a touchscreen.','#6ceded'],
+  ['crm','office.jpg','Track conversations and follow-ups.','#ffb59e']
+].map(([id,image,caption,accent])=>{
+  const [,title,,,icon]=solutions.find(item=>item[0]===id)
+  return {id,image,title,caption,accent,path:services[icon][3]}
+})
 
 function SolutionSlider(){
   const rail=React.useRef(null)
@@ -340,12 +348,21 @@ function SolutionSlider(){
           if(next) next.focus()
         }
       }}>
-      {[-1,0,1].map(copy=>featured.map(({id,title,image})=>
-        <a key={copy+id} href={'/solutions/'+id} tabIndex={copy===0?0:-1} aria-hidden={copy!==0 || undefined}>
+      {[-1,0,1].map(copy=>featured.map(({id,title,image,caption,accent,path})=>
+        <a key={copy+id} style={{'--glow':accent}} href={'/solutions/'+id} tabIndex={copy===0?0:-1} aria-hidden={copy!==0 || undefined}>
           <div className={['network.jpg','team.jpg','office.jpg'].includes(image)?'cover':'device'}>
             <img loading="lazy" src={'/assets/'+image} alt=""/>
           </div>
-          <strong>{title}<span aria-hidden="true">&#8599;</span></strong>
+          <span className="solution-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d={path}/></svg>
+          </span>
+          <div className="solution-label">
+            <strong>{title}</strong>
+            <span>{caption}</span>
+          </div>
+          <span className="solution-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </span>
         </a>))}
     </div>
   </section>
