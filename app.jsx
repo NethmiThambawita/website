@@ -14,6 +14,13 @@ for(const [key,items] of Object.entries(groups)){
   for(const [id,label,summary,detail] of items) directory.push(['/'+key+'/'+id,label,summary+' '+detail])
 }
 
+function highlightLink(event){
+  const link=event.currentTarget
+  const nav=link.parentElement
+  nav.style.setProperty('--left',link.offsetLeft+'px')
+  nav.style.setProperty('--width',link.offsetWidth+'px')
+}
+
 function Header(){
   const [open,setOpen]=useState(false)
   const [search,setSearch]=useState(false)
@@ -36,7 +43,7 @@ function Header(){
   return <header>
     <a href="/"><img src="/assets/logo.png" alt="AstraNex Solutions"/></a>
     <nav className={open?'open':''}>{links.map(([key,label])=>
-      <div key={key}><a className={section===key?'active':''} href={'/'+key}>{label}</a>
+      <div key={key} onPointerEnter={highlightLink} onFocus={highlightLink}><a className={section===key?'active':''} href={'/'+key}>{label}</a>
         {groups[key] && <aside>{groups[key].map(([id,name])=><a key={id} href={'/'+key+'/'+id}>{name}</a>)}</aside>}
       </div>)}</nav>
     <button aria-label="Search" aria-expanded={search} onClick={()=>{setSearch(!search);setOpen(false)}}>
@@ -207,6 +214,53 @@ function Page(){
   </>
 }
 
+function SolutionRibbon(){
+  const [paused,setPaused]=useState(false)
+  return <div className="ribbon">
+    <div className="window">
+      <div className="belt" style={{animationPlayState:paused?'paused':'running'}}>
+        {[0,1].map(copy=><div key={copy} aria-hidden={copy===1}>
+          {solutions.slice(0,9).map(([id,name,,,icon])=>
+            <span key={id}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={services[icon][3]}/></svg>{name}</span>)}
+        </div>)}
+      </div>
+    </div>
+    <button aria-label={paused?'Play scrolling solutions':'Pause scrolling solutions'} onClick={()=>setPaused(!paused)}>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+        <path d={paused?'M5 3L17 10 5 17Z':'M5 4h3v12H5zM12 4h3v12h-3z'}/>
+      </svg>
+    </button>
+  </div>
+}
+
+function IndustryPanels(){
+  const [selected,select]=useState(0)
+  const [id,name,summary]=groups.industries[selected]
+  const photos=['office','network','team','office','network']
+  return <section className="showcase">
+    <div>
+      <small>Where we work</small>
+      <h2>Our Industries</h2>
+      <div aria-live="polite">
+        <div key={id} className="industry-copy">
+          <h3>{name}</h3><p>{summary}</p>
+          <a className="more" href={'/industries/'+id}>Explore {name.toLowerCase()} &rarr;</a>
+        </div>
+      </div>
+      <a className="btn" href="/industries">View all industries</a>
+    </div>
+    <div className="panels" role="group" aria-label="Choose an industry">
+      {groups.industries.map(([key,label],i)=>
+        <button key={key} aria-label={label} aria-pressed={selected===i}
+          onPointerEnter={e=>{if(e.pointerType==='mouse' && matchMedia('(hover: hover)').matches) select(i)}}
+          onFocus={e=>{if(e.target.matches(":focus-visible")) select(i)}} onClick={()=>select(i)}>
+          <img src={'/assets/'+photos[i]+'.jpg'} alt="" loading="lazy" style={{objectPosition:(20+i*15)+'% center'}}/>
+          <span>0{i+1}</span><strong>{label}</strong>
+        </button>)}
+    </div>
+  </section>
+}
+
 function App(){
   useEffect(()=>{
     if(!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -217,12 +271,13 @@ function App(){
         observer.unobserve(target)
       }
     },{rootMargin:'0px 0px -4% 0px'})
-    document.querySelectorAll('.listing .row, .grid, #about, .illustrations, footer').forEach(el=>observer.observe(el))
+    document.querySelectorAll('.listing .row, .showcase, .grid, #about, .illustrations, footer').forEach(el=>observer.observe(el))
     return ()=>observer.disconnect()
   },[])
   return <><Header/><main>{title?<Page/>:<>
     <Hero/>
-    {Object.keys(groups).map(type=><Listing key={type} type={type} preview/>)}
+    <SolutionRibbon/>
+    {Object.keys(groups).map(type=>type==='industries'?<IndustryPanels key={type}/>:<Listing key={type} type={type} preview/>)}
     <section id="about"><img src="/assets/office.jpg" alt="Open-plan office"/><div>
       <small>About us</small><h2>AstraNex Solutions</h2><p>{info.about[2]}</p><a className="more" href="/about">About us →</a>
     </div></section>

@@ -147,3 +147,58 @@ footer{background:radial-gradient(ellipse at 95% 125%,#244895,transparent 60%),#
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .card:hover,.equipment figure:hover,.diagram:hover,.btn:hover,.more:hover,.card:hover .product,.equipment figure:hover img{transform:none}
 }
+
+/* Sliding highlight for pointer and keyboard navigation */
+@media(min-width:1151px){
+  nav{position:relative;isolation:isolate}
+  nav:before,nav:after{position:absolute;content:"";pointer-events:none;left:0;top:21px;width:var(--width,0px);height:42px;border-radius:30px;background:#eaf0ff;opacity:0;transform:translateX(var(--left,0px));transition:transform .34s cubic-bezier(.2,.8,.2,1),width .3s,opacity .18s;z-index:-1}
+  nav:before{box-shadow:0 0 0 8px #eaf0ff;top:29px;height:26px}
+  nav:after{height:3px;background:linear-gradient(90deg,transparent 20%,#3474ff 50%,transparent 80%);filter:drop-shadow(0 2px 4px #557eff)}
+  nav:is(:hover,:focus-within):before,nav:is(:hover,:focus-within):after{opacity:1}
+  nav:is(:hover,:focus-within) .active:after{opacity:0}
+}
+.headline h1 span{background-image:linear-gradient(105deg,#9faeff,#76dfff 30%,#fff 47%,#76dfff 63%,#9faeff);background-size:240% 100%;animation:glint 3.5s ease-in-out both}
+@keyframes glint{from{background-position:100% 0}to{background-position:0 0}}
+.ribbon{display:flex;align-items:center;gap:20px;background:#06132b;color:#ceddfb;padding:24px 5%;border-top:1px solid #ffffff26}
+.window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.belt,.belt>div,.belt span{display:flex;align-items:center;width:max-content}
+.belt{animation:marquee 52s linear infinite}
+.belt span{gap:12px;padding-right:58px;font-size:17px;font-weight:600}
+.belt svg{width:26px;height:26px;fill:none;stroke:#78cdff;stroke-width:1.5;stroke-linejoin:round}
+.ribbon button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff55}
+.ribbon button:hover{background:#ffffff24}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.showcase{display:grid;grid-template-columns:34% 60%;justify-content:space-between;align-items:center;background:#081630;color:white}
+.showcase small,.showcase .more{color:#8adeff}
+.showcase p{color:#cbd6ea}
+.industry-copy{animation:enter .36s both;min-height:185px;padding-top:12px}
+.showcase .btn{margin-top:22px;background:white;color:#081630}
+.panels{display:flex;gap:10px;min-width:0;height:clamp(380px,33vw,530px)}
+.panels button{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;flex:0 0 9%;transition:flex-grow .65s cubic-bezier(.2,.78,.2,1);background:#253661}
+.panels button[aria-pressed=true]{flex-grow:1}
+.panels img,.panels button:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;transition:transform .85s,opacity .6s;opacity:.46;transform:scale(1.16)}
+.panels button:before{content:"";background:linear-gradient(0deg,#020c21f5,transparent 65%);z-index:-1;opacity:1;transform:none}
+.panels [aria-pressed=true] img{opacity:1;transform:scale(1)}
+.panels span,.panels strong{position:absolute;left:50%;transform:translateX(-50%);transition:opacity .25s}
+.panels span{top:16px;padding:6px;background:#05153399;border-radius:20px;font-size:12px}
+.panels strong{bottom:26px;writing-mode:vertical-rl;font-size:15px;white-space:nowrap}
+.panels [aria-pressed=true] strong{writing-mode:horizontal-tb;font-size:clamp(17px,1.55vw,26px);white-space:normal;width:90%;animation:fade-panel .45s .18s backwards}
+.showcase.arrive .panels{animation:enter .65s backwards}
+@keyframes fade-panel{from{opacity:0}}
+@media(max-width:950px){
+  .showcase{grid-template-columns:100%;gap:28px}
+  .industry-copy{min-height:0}
+  .panels{grid-row:1;height:320px}
+}
+@media(max-width:620px){
+  .panels{height:420px;flex-direction:column;gap:7px}
+  .panels button{flex-basis:44px;border-radius:14px}
+  .panels span{top:auto;bottom:9px;left:26px}
+  .panels strong,.panels [aria-pressed=true] strong{writing-mode:horizontal-tb;transform:none;left:53px;text-align:left;bottom:13px;font-size:14px}
+  .belt span{font-size:15px;padding-right:32px}
+  .ribbon{padding-block:14px;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .window{overflow-x:auto;mask-image:none}
+  .belt>div[aria-hidden=true],.ribbon button{display:none}
+}
