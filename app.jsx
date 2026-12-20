@@ -21,26 +21,72 @@ function highlightLink(event){
   nav.style.setProperty('--width',link.offsetWidth+'px')
 }
 
-function ThemePicker({dismiss}){
-  const [mode,setMode]=useState(document.documentElement.dataset.preference)
-  function change(event){
-    const next=event.target.value
-    window.applyTheme(next)
-    setMode(next)
-    try { localStorage.setItem('astranex-theme',next) } catch { /* Storage may be disabled. */ }
-  }
-  return <label className="theme-picker" title={'Theme: '+mode}>
-    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+function ThemeIcon({mode}){
+  return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
       {mode==='system' ? <><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></> :
        mode==='dark' ? <path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/> :
        <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>}
     </svg>
-    <select aria-label="Theme" value={mode} onFocus={dismiss} onChange={change}>
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-  </label>
+}
+
+const modes=['light','dark','system']
+
+function ThemePicker({dismiss}){
+  const [mode,setMode]=useState(document.documentElement.dataset.preference)
+  const [open,setOpen]=useState(false)
+  const picker=React.useRef(null)
+  const trigger=React.useRef(null)
+
+  useEffect(()=>{
+    if(!open) return
+    function outside(event){
+      if(!picker.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+    }
+  },[open])
+
+  function close(){
+    setOpen(false)
+    trigger.current.focus()
+  }
+  function choose(next){
+    window.applyTheme(next)
+    setMode(next)
+    try { localStorage.setItem('astranex-theme',next) } catch { /* Storage may be disabled. */ }
+    close()
+  }
+  function navigate(event){
+    if(event.key==='Escape') return close()
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return
+    event.preventDefault()
+    dismiss()
+    setOpen(true)
+    const current=modes.indexOf(event.target.dataset.mode)
+    const index=event.key==='Home'?0:event.key==='End'?modes.length-1:
+      current<0?modes.indexOf(mode):(current+(event.key==='ArrowDown'?1:-1)+modes.length)%modes.length
+    requestAnimationFrame(()=>picker.current?.querySelectorAll('[data-mode]')[index]?.focus())
+  }
+  return <div className="theme-picker" ref={picker} onKeyDown={navigate}>
+    <button ref={trigger} className="theme-trigger" aria-label={'Theme: '+mode}
+      aria-expanded={open} aria-controls="theme-options" title="Change theme"
+      onClick={()=>{dismiss();setOpen(!open)}}>
+      <ThemeIcon key={mode} mode={mode}/>
+    </button>
+    <div id="theme-options" role="group" aria-label="Appearance" hidden={!open}>
+      {modes.map(value=><button key={value} data-mode={value} aria-pressed={value===mode}
+        onClick={()=>choose(value)}>
+        <ThemeIcon mode={value}/>{value[0].toUpperCase()+value.slice(1)}
+        {value===mode && <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20">
+          <path d="M4 10l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>}
+      </button>)}
+    </div>
+  </div>
 }
 
 function Header(){

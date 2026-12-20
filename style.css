@@ -205,10 +205,20 @@ footer{background:radial-gradient(ellipse at 95% 125%,#244895,transparent 60%),#
 
 /* Appearance controls */
 .tools{display:flex;align-items:center;gap:4px}
-.theme-picker,.tools button{display:grid;place-items:center;position:relative;width:40px;height:40px;border-radius:50%}
-.theme-picker select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;font-size:16px}
-.theme-picker:focus-within{outline:2px solid #5286ff;outline-offset:2px}
-.tools>*:hover{background:#648bfa24}
+.theme-picker{position:relative;--tint:#edf3ff;--ink:#204fd6}
+.tools>button,.theme-trigger{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.theme-trigger{background:var(--tint);color:var(--ink);transition:background .2s,color .2s}
+.tools>button:hover{background:#648bfa24}
+.theme-trigger:is(:hover,[aria-expanded=true]){background:#2455e8;color:white}
+#theme-options{position:absolute;top:calc(100% + 12px);right:-12px;width:176px;padding:6px;border-radius:18px;background:var(--surface,white);border:1px solid var(--edge,#e1e8f5);box-shadow:0 14px 40px #02163730;transform-origin:85% top;animation:theme-open .18s ease-out}
+#theme-options button{display:flex;align-items:center;gap:12px;width:100%;padding:0 12px;height:44px;border-radius:12px;font-size:14px;font-weight:600}
+#theme-options button:hover{background:#7294ed1a}
+#theme-options button[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+#theme-options svg:first-child{width:18px}
+#theme-options svg+svg{margin-left:auto}
+[data-theme=dark] .theme-picker{--tint:#20365d;--ink:#acccff}
+@media(max-width:500px){#theme-options{right:-68px}}
+@keyframes theme-open{from{opacity:0;transform:translateY(-5px) scale(.95)}}
 @media(max-width:1150px){.tools{margin-left:auto}}
 @media(max-width:420px){
   header{gap:5px;padding-inline:3%}
@@ -233,5 +243,5 @@ html[data-theme=dark]{color-scheme:dark;--surface:#111f38;--edge:#30405c;--accen
 [data-theme=dark] :is(input,textarea)::placeholder{color:#adbed9}
 @media(prefers-reduced-motion:no-preference){
   body,header,.listing,.tools>*,.theme-picker svg{transition:background-color .22s,color .22s}
-  .theme-picker:hover svg{transform:rotate(15deg);transition:transform .24s}
+  .theme-trigger:hover svg{transform:rotate(15deg);transition:transform .24s}
 }
